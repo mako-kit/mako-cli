@@ -4,9 +4,8 @@ use std::sync::Arc;
 use std::time::Duration;
 use std::{env, io};
 
-use mako_core::{
-    default_registry, Engine, EngineConfig, EngineError, ModelClient, OpenAiClient, ToolError,
-};
+use mako_core::{Engine, EngineConfig, EngineError, ModelClient, OpenAiClient, ToolError};
+use mako_system_tools::{default_registry, SystemToolsConfig};
 use serde::Deserialize;
 use thiserror::Error;
 
@@ -317,10 +316,12 @@ pub fn build_engine_with_model(
     config: &Config,
     model: Arc<dyn ModelClient>,
 ) -> Result<Engine, BuildError> {
-    let mut engine_config =
-        EngineConfig::new(config.taskdir.clone()).with_workspace_root(config.workspace.clone());
+    let mut engine_config = EngineConfig::new(config.taskdir.clone());
     engine_config.system_prompt = config.system_prompt.clone();
-    let tools = default_registry(&engine_config.tool_config())?;
+    let mut system_tools = SystemToolsConfig::new(config.workspace.clone());
+    system_tools.timeout = engine_config.tool_timeout;
+    system_tools.max_output_bytes = engine_config.max_output_bytes;
+    let tools = default_registry(&system_tools)?;
     Engine::new(engine_config, model, tools).map_err(BuildError::from)
 }
 

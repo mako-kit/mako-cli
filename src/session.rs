@@ -206,7 +206,7 @@ impl Session {
                 self.line(&format!("done after {turns} turn(s): {answer}"))?;
                 return Ok(EventStep::Terminal);
             }
-            Event::Error { message } => {
+            Event::Error { message, .. } => {
                 self.error(&message)?;
                 return Ok(EventStep::Terminal);
             }

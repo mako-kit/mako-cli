@@ -13,7 +13,7 @@ use mako_cli::session::Session;
 use mako_core::model::{Message, ModelClient, ModelError, ModelReply};
 use mako_core::{
     DetailKind, Engine, EngineConfig, FsTaskLine, RunStatus, TaskEvent, TaskLine, Tool, ToolCall,
-    ToolOutput, ToolRegistry, ToolSpec,
+    ToolEffect, ToolOutput, ToolRegistry, ToolSpec,
 };
 use serde_json::{json, Value};
 use tempfile::tempdir;
@@ -90,8 +90,8 @@ impl Tool for DangerTool {
         &self.spec
     }
 
-    fn needs_confirm(&self, _args: &Value) -> bool {
-        true
+    fn effect(&self) -> ToolEffect {
+        ToolEffect::SideEffect
     }
 
     async fn execute(&self, _args: Value) -> Result<ToolOutput, mako_core::ToolError> {
